@@ -1,0 +1,33 @@
+<link rel="stylesheet" href="/plugins/addon/six_voucher/template/voucher.css?v=3.0.0">
+<div id="content"><main id="voucher-admin" class="voucher-page" v-cloak>
+  <h2>代金券</h2>
+  <p v-if="error" role="alert">{{error}}</p>
+  <p v-if="notice" role="status">{{notice}}</p>
+  <form @submit.prevent="create">
+    <h3>创建代金券</h3>
+    <label>名称 <input v-model.trim="program.title" maxlength="120" required></label>
+    <label>面额 <input v-model="program.amount" inputmode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required></label>
+    <label>开始时间 <input v-model="program.start" type="datetime-local" required></label>
+    <label>结束时间 <input v-model="program.end" type="datetime-local" required></label>
+    <label>可用商品 ID <input v-model.trim="program.products" placeholder="逗号隔开"></label>
+    <small>留空适用于全部新购商品。有效期按浏览器时区输入。</small>
+    <button type="submit" :disabled="busy">创建</button>
+  </form>
+  <form @submit.prevent="issue">
+    <h3>定向发放</h3>
+    <label>代金券 <select v-model="grant.program" required>
+      <option value="">请选择</option>
+      <option v-for="row in programs" :key="row.id" :value="row.id">{{row.title}} · {{row.amount}}</option>
+    </select></label>
+    <label>客户 ID <input v-model="grant.client" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+    <button type="submit" :disabled="busy">发放</button>
+  </form>
+  <section>
+    <h3>已创建</h3>
+    <p v-if="!programs.length">暂无代金券。</p>
+    <ul v-else><li v-for="row in programs" :key="row.id">
+      <strong>{{ row.title }}</strong> · {{ row.amount }} · {{ range(row) }} · 商品 {{row.product_ids.join('、') || '不限'}}
+    </li></ul>
+  </section>
+</main></div>
+<script defer src="/plugins/addon/six_voucher/template/admin/js/index.js?v=3.0.0"></script>

@@ -1,0 +1,11 @@
+.voucher-page{max-width:860px;padding:1.25rem;color:#1e293b}
+.voucher-page[v-cloak],#voucher-client[v-cloak]{display:none}
+.voucher-page form,.voucher-page section{padding:1rem;margin:1rem 0;border:1px solid #dbe3ef;border-radius:.5rem;background:#fff}
+.voucher-page label,.voucher-page small{display:block;margin-bottom:.6rem}
+.voucher-page input:not([type=checkbox]),.voucher-page select{padding:.35rem;max-width:100%}
+.voucher-page button{padding:.45rem .8rem;margin-top:.5rem}
+.voucher-page input:focus-visible,.voucher-page select:focus-visible,.voucher-page button:focus-visible{outline:2px solid #245ab4;outline-offset:2px}
+.voucher-page [role=alert]{color:#9c2222}
+.voucher-page [role=status]{color:#1d6036}
+.voucher-page fieldset{margin:0 0 .8rem;border:1px solid #dbe3ef}
+.voucher-page li{margin:.55rem 0}
