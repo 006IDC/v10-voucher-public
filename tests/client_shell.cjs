@@ -11,11 +11,19 @@ for (const view of ['pc', 'mobile']) {
   assert.match(html, /js-index\.js\?v=3\.0\.1-status1/, 'upgraded page must refresh its client script');
   assert.match(html, /v-model="status"/, 'client must expose voucher status filter');
 }
+let activeView;
 function Vue(options) {
   assert.equal(options.el, '#voucher-client');
   assert.equal(this.lang, fixtureLang, 'native topMenu requires Vue.prototype.lang');
+  assert.equal(Boolean(options.components.asideMenu), activeView === 'pc');
+  assert.equal(Boolean(options.components.topMenu), activeView === 'pc');
 }
 const fixtureLang = {subaccount_text56: 'Synthetic account'};
 const document = {readyState: 'complete', querySelector: selector => selector === '#voucher-client' ? {} : null};
-vm.runInNewContext(source, {Vue, document, window: {lang: fixtureLang}, Axios: () => {}, asideMenu: {}, topMenu: {}});
+const globals = {Vue, document, window: {lang: fixtureLang}, Axios: () => {}};
+for (const view of ['pc', 'mobile']) {
+  activeView = view;
+  const env = view === 'pc' ? {...globals, asideMenu: {}, topMenu: {}} : globals;
+  vm.runInNewContext(source, env);
+}
 console.log('Native voucher shell language context: PASS');
