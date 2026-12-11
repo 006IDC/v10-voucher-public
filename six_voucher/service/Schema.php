@@ -53,8 +53,8 @@ final class Schema
             throw new \InvalidArgumentException('请先停用其他代金券提供者');
         }
         $referral = $providers->where('name', 'SixRecommend')->find();
-        if ($referral && $referral['version'] !== '4.0.0') {
-            throw new \InvalidArgumentException('独立代金券仅与无券的推介计划基础版 4.0.0 兼容');
+        if ($referral && version_compare((string) $referral['version'], '4.0.0', '<')) {
+            throw new \InvalidArgumentException('请先停用仍包含代金券功能的旧版推介计划');
         }
 
         // Match active native registrations, including stale hooks after a partial upgrade.

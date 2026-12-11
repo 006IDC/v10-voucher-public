@@ -10,8 +10,8 @@ class AdminController extends PluginAdminBaseController
 {
     protected function respond(callable $action)
     {
-        if ((int) get_admin_id() !== 1 || !Schema::enabled()) {
-            return json(['status' => 403, 'msg' => '需要系统管理员权限'], 403);
+        if (!(int) get_admin_id() || !Schema::enabled()) {
+            return json(['status' => 403, 'msg' => '请登录并启用代金券'], 403);
         }
         try {
             Schema::assertCompatible();
@@ -23,7 +23,11 @@ class AdminController extends PluginAdminBaseController
         }
     }
 
-    public function programs() { return $this->respond(static function () { return Grants::programs(); }); }
+    public function programs() { return $this->respond(function () {
+        return Grants::programs((int) $this->request->param('page', 1),
+            (int) $this->request->param('limit', 20), trim((string) $this->request->param('keyword', '')),
+            trim((string) $this->request->param('status', 'all')));
+    }); }
     public function create() { return $this->respond(function () { return ['id' => Grants::create($this->request->param())]; }); }
     public function issue()
     {

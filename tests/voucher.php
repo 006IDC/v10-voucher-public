@@ -95,8 +95,9 @@ namespace {
     check(true, 'coupon-free referral 4.0.0 may run with voucher');
     $referral->update(['version' => '3.3.19']);
     rejects([Schema::class, 'assertCompatible'], \InvalidArgumentException::class, 'enabled referral 3.3.19 is a conflict');
-    $referral->update(['version' => '4.1.0']);
-    rejects([Schema::class, 'assertCompatible'], \InvalidArgumentException::class, 'unknown enabled referral version fails closed');
+    $referral->update(['version' => '4.0.1']);
+    Schema::assertCompatible();
+    check(true, 'coupon-free referral 4.0.1 with no conflicting hooks may coexist');
     $referral->update(['version' => '4.0.0']);
     Db::name('plugin_hook')->insert(['name' => 'apply_promo_code', 'module' => 'addon', 'status' => 1, 'plugin' => 'SixRecommend']);
     rejects([Schema::class, 'assertCompatible'], \InvalidArgumentException::class, 'stale enabled voucher hook blocks reported referral 4.0.0');
@@ -176,4 +177,51 @@ namespace {
     check($status(2) === 'used' && Checkout::validateCredit(2)['status'] === 200,
         'paid voucher is consumed once and existing native balance actions keep their own checks');
     check(Checkout::validatePayment(3)['status'] === 200, 'ordinary orders are unaffected');
+
+    // More than one page of still-valid grants must remain reachable.
+    $bulk = Db::$pdo->prepare('INSERT INTO addon_six_voucher_basic_program (id,title,face_cents,start_at,end_at,product_ids,created_at) VALUES (?,?,?,?,?,?,?)');
+    $issued = Db::$pdo->prepare('INSERT INTO addon_six_voucher_basic_grant (program_id,client_id,active_order_id,issued_at) VALUES (?,11,NULL,?)');
+    for ($id = 1000; $id < 1105; $id++) {
+        $bulk->execute([$id,'Page '.$id,100,time()-60,time()+3600,'[]',time()]);
+        $issued->execute([$id,time()]);
+    }
+    $page1 = Grants::forClient(11,1,100);
+    $page2 = Grants::forClient(11,2,100);
+    check($page1['total'] >= 105 && count($page1['list']) === 100 && count($page2['list']) >= 5,
+        'all valid grants are reachable by pagination with a total count');
+    $adminPage1 = Grants::programs(1,100,'Page');
+    $adminPage2 = Grants::programs(2,100,'Page');
+    check($adminPage1['total'] === 105 && count($adminPage1['list']) === 100
+        && count($adminPage2['list']) === 5, 'administrator can filter and page all voucher programs');
+
+    $expiredId = 1105;
+    $bulk->execute([$expiredId,'Archived coupon',100,time()-7200,time()-3600,'[]',time()-7200]);
+    $issued->execute([$expiredId,time()-7200]);
+    $expiredGrant = (int) Db::$pdo->lastInsertId();
+    $reservedProgram = Grants::create(['title'=>'Reserved coupon','amount'=>'1.00'] + $window);
+    $reservedGrant = Grants::issue($reservedProgram,11);
+    $createOrder(4);
+    $useVoucher(4,$reservedGrant);
+    $used = Grants::forClient(11,1,20,'used');
+    $reserved = Grants::forClient(11,1,20,'reserved');
+    $upcoming = Grants::forClient(11,1,20,'upcoming');
+    $expired = Grants::forClient(11,1,20,'expired');
+    $available = Grants::forClient(11,1,20,'available');
+    check($used['total']===1 && (int)$used['list'][0]['grant_id']===$grant
+        && $used['list'][0]['state']==='used' && (int)$used['list'][0]['active_order_id']===2
+        && $reserved['total']===1 && (int)$reserved['list'][0]['grant_id']===$reservedGrant
+        && $upcoming['total']===1 && (int)$upcoming['list'][0]['grant_id']===$futureGrant
+        && $expired['total']===1 && (int)$expired['list'][0]['grant_id']===$expiredGrant
+        && $available['total']===105,
+        'customer can page distinct available, upcoming, expired, reserved and used grants with matching totals');
+    $all = Grants::forClient(11,1,100,'all');
+    $allPage2 = Grants::forClient(11,2,100,'all');
+    check($all['total']===109 && count($all['list'])===100 && count($allPage2['list'])===9,
+        'customer all-status pagination reaches historical grants');
+    $activePrograms = Grants::programs(1,100,'Page','active');
+    $expiredPrograms = Grants::programs(1,100,'Archived','expired');
+    $upcomingPrograms = Grants::programs(1,100,'Future','upcoming');
+    check($activePrograms['total']===105 && $expiredPrograms['total']===1
+        && $expiredPrograms['list'][0]['state']==='expired' && $upcomingPrograms['total']===1,
+        'administrator status plus keyword filters use matching totals');
 }
