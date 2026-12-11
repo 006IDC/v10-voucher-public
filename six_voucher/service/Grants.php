@@ -67,23 +67,68 @@ final class Grants
         return $program;
     }
 
-    public static function programs(): array
+    public static function programs(int $page = 1, int $limit = 20, string $keyword = '', string $status = 'all'): array
     {
-        return array_map([self::class, 'format'], Db::name(Schema::PROGRAM)->order('id', 'desc')->limit(100)->select()->toArray());
+        if (!in_array($status, ['all', 'active', 'upcoming', 'expired'], true)) {
+            throw new \InvalidArgumentException('活动状态无效');
+        }
+        [$page, $limit] = self::page($page, $limit);
+        $query = Db::name(Schema::PROGRAM);
+        $now = time();
+        if ($keyword !== '') {
+            $query->whereLike('title', '%'.str_replace(['%', '_'], ['\\%', '\\_'], mb_substr($keyword, 0, 120)).'%');
+        }
+        if ($status === 'active') $query->where('start_at', '<=', $now)->where('end_at', '>', $now);
+        if ($status === 'upcoming') $query->where('start_at', '>', $now);
+        if ($status === 'expired') $query->where('end_at', '<=', $now);
+        $total = (clone $query)->count();
+        $rows = $query->order('id', 'desc')->page($page, $limit)->select()->toArray();
+        return ['list' => array_map(static function ($row) use ($now) { return self::format($row, $now); }, $rows),
+            'total' => $total, 'page' => $page, 'limit' => $limit];
     }
 
-    public static function forClient(int $clientId): array
+    public static function forClient(int $clientId, int $page = 1, int $limit = 20, string $status = 'available'): array
     {
-        $rows = Db::name(Schema::GRANT)->alias('g')->join(Schema::PROGRAM.' p', 'p.id=g.program_id')
-            ->where('g.client_id', $clientId)->field('p.*,g.id grant_id,g.active_order_id')
-            ->order('g.id', 'desc')->limit(100)->select()->toArray();
-        return array_map([self::class, 'format'], $rows);
+        if (!in_array($status, ['all', 'available', 'upcoming', 'expired', 'reserved', 'used'], true)) {
+            throw new \InvalidArgumentException('代金券状态无效');
+        }
+        [$page, $limit] = self::page($page, $limit);
+        $now = time();
+        $query = Db::name(Schema::GRANT)->alias('g')->join(Schema::PROGRAM.' p', 'p.id=g.program_id')
+            ->leftJoin(Schema::USE.' u', 'u.grant_id=g.id AND u.order_id=g.active_order_id')
+            ->where('g.client_id', $clientId)->field('p.*,g.id grant_id,g.active_order_id,u.status use_status');
+        if ($status === 'available') $query->whereNull('g.active_order_id')->where('p.start_at', '<=', $now)->where('p.end_at', '>', $now);
+        if ($status === 'upcoming') $query->whereNull('g.active_order_id')->where('p.start_at', '>', $now);
+        if ($status === 'expired') $query->whereNull('g.active_order_id')->where('p.end_at', '<=', $now);
+        if ($status === 'reserved' || $status === 'used') $query->where('u.status', $status);
+        $total = (clone $query)->count();
+        $rows = $query->order('g.id', 'desc')->page($page, $limit)->select()->toArray();
+        return ['list' => array_map(static function ($row) use ($now) { return self::format($row, $now); }, $rows),
+            'total' => $total, 'page' => $page, 'limit' => $limit];
     }
 
-    private static function format(array $row): array
+    private static function page(int $page, int $limit): array
+    {
+        return [max(1, $page), max(1, min(100, $limit))];
+    }
+
+    private static function format(array $row, int $now): array
     {
         $row['amount'] = Amount::decimal((int) $row['face_cents']);
         $row['product_ids'] = json_decode($row['product_ids'], true, 512, JSON_THROW_ON_ERROR);
+        if (isset($row['grant_id'])) {
+            if ($row['active_order_id'] !== null) {
+                $row['state'] = in_array($row['use_status'], ['reserved', 'used'], true)
+                    ? $row['use_status'] : 'unavailable';
+            } else {
+                $row['state'] = (int) $row['end_at'] <= $now ? 'expired'
+                    : ((int) $row['start_at'] > $now ? 'upcoming' : 'available');
+            }
+            unset($row['use_status']);
+        } else {
+            $row['state'] = (int) $row['end_at'] <= $now ? 'expired'
+                : ((int) $row['start_at'] > $now ? 'upcoming' : 'active');
+        }
         unset($row['face_cents']);
         return $row;
     }

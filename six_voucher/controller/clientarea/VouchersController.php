@@ -37,7 +37,9 @@ class VouchersController extends PluginBaseController
                 $items[] = ['position' => $position, 'product_id' => $item['product_id'],
                     'name' => $item['name'], 'qty' => $item['qty']];
             }
-            return ['status' => 200, 'data' => ['vouchers' => Grants::forClient($clientId),
+            return ['status' => 200, 'data' => ['vouchers' => Grants::forClient($clientId,
+                max(1, (int) request()->param('page', 1)), max(1, min(100, (int) request()->param('limit', 20))),
+                trim((string) request()->param('status', 'available'))),
                 'cart' => $items, 'cart_version' => self::cartVersion($cart)]];
         });
     }

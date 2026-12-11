@@ -21,6 +21,8 @@ namespace {
         public function field($f){$this->fields=$f;return $this;}
         public function order($f,$dir=''){$this->sort=' ORDER BY '.$f.' '.$dir;return $this;}
         public function limit($n){$this->limit=' LIMIT '.(int)$n;return $this;}
+        public function page($page,$limit){$this->limit=' LIMIT '.(int)$limit.' OFFSET '.(((int)$page-1)*(int)$limit);return $this;}
+        public function whereLike($f,$v){return $this->where($f,'LIKE',$v);}
         public function lock($v){return $this;}
         public function getTable(){return $this->from;}
         public function getConnection(){return new class {

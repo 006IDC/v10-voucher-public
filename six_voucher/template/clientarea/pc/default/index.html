@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/plugins/addon/six_voucher/template/voucher.css?v=3.0.0">
+<link rel="stylesheet" href="/plugins/addon/six_voucher/template/voucher.css?v=3.0.1-status2">
 </head>
 <body>
 <div id="voucher-client" v-cloak>
@@ -7,16 +7,20 @@
   <h2>我的代金券</h2>
   <p v-if="error" role="alert">{{error}}</p>
   <p v-if="order" role="status">订单 #{{order.order_id}} 已创建，应付 {{order.amount}}。
-    <a href="finance.htm">查看账单</a>
+    <a href="/finance.htm">查看账单</a>
   </p>
   <button type="button" @click="load" :disabled="busy">刷新</button>
   <section>
     <h3>已领取</h3>
-    <p v-if="!vouchers.length">暂无代金券。</p>
+    <label>状态 <select v-model="status" @change="filter"><option value="available">可用</option><option value="upcoming">未开始</option><option value="reserved">待付款订单</option><option value="used">已使用</option><option value="expired">已过期</option><option value="all">全部</option></select></label>
+    <p v-if="!vouchers.length">此状态下暂无代金券。</p>
     <ul v-else><li v-for="row in vouchers" :key="row.grant_id">
-      <strong>{{row.title}}</strong> · {{row.amount}} · 至 {{date(row.end_at)}}
+      <strong>{{row.title}}</strong> · {{row.amount}} · {{state(row)}} · 至 {{date(row.end_at)}}
       <span v-if="row.active_order_id"> · 关联订单 #{{row.active_order_id}}</span>
     </li></ul>
+    <p>此状态共 {{total}} 张 · 第 {{page}} 页</p>
+    <button type="button" @click="turn(-1)" :disabled="page <= 1">上一页</button>
+    <button type="button" @click="turn(1)" :disabled="page * limit >= total">下一页</button>
   </section>
   <form @submit.prevent="checkout">
     <h3>用券结算</h3>
@@ -37,4 +41,4 @@
 </main>
 </el-main></el-container></el-container>
 </div>
-<script defer src="/plugins/addon/six_voucher/template/clientarea/js-index.js?v=3.0.0"></script>
+<script defer src="/plugins/addon/six_voucher/template/clientarea/js-index.js?v=3.0.1-status1"></script>
