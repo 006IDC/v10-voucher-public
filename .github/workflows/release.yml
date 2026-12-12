@@ -29,6 +29,8 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, mbstring, dom, pdo_sqlite
           coverage: none
+      - name: Preserve plugin state on upgrade
+        run: php tests/upgrade_state.php
       - name: Test and build the installer
         run: |
           find . -name '*.php' -print0 | xargs -0 -n1 php -l
