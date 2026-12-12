@@ -2,11 +2,13 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency: release-${{ github.ref }}
 jobs:
   publish:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,4 +38,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            installer="$(jq -r .installer docs/RELEASE-ASSETS.json)"
+            gh release download "$GITHUB_REF_NAME" --pattern "$installer" --output "$RUNNER_TEMP/published.zip"
+            cmp "dist/$installer" "$RUNNER_TEMP/published.zip"
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt dist/manifest.json docs/INSTALLATION.md docs/COMPATIBILITY.md --verify-tag --prerelease --title "$GITHUB_REF_NAME" --notes-file "docs/RELEASE-${GITHUB_REF_NAME#v}.md"
