@@ -14,7 +14,7 @@ class SixVoucher extends Plugin
         'title' => 'V10 代金券',
         'description' => '固定金额券、定向发放和原生结算抵扣',
         'author' => '006IDC',
-        'version' => '3.0.1',
+        'version' => '3.0.2',
     ];
 
     public function install() { Schema::install(); return true; }
