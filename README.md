@@ -1,6 +1,6 @@
 # V10 代金券插件
 
-**[下载安装包 six_voucher-3.0.2.zip](https://github.com/006IDC/v10-voucher-public/releases/download/v3.0.2/six_voucher-3.0.2.zip)** · [v3.0.2 预发行](https://github.com/006IDC/v10-voucher-public/releases/tag/v3.0.2) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-3.0.2.md)
+**[下载安装包 six_voucher-3.0.2.zip](https://github.com/006IDC/v10-voucher-public/releases/download/v3.0.2/six_voucher-3.0.2.zip)** · [v3.0.2 正式版](https://github.com/006IDC/v10-voucher-public/releases/tag/v3.0.2) · [安装说明](docs/INSTALLATION.md) · [兼容范围](docs/COMPATIBILITY.md) · [版本说明](docs/RELEASE-3.0.2.md)
 
 将安装 ZIP 的内容解压到 V10 根目录下的 `public/plugins/`，保留包内的 `addon/` 目录。进入后台「应用列表」安装并确认已启用。请跳过 GitHub 自动生成的 Source code。
 
@@ -13,16 +13,16 @@
 
 ## 安装
 
-1. 准备独立的 V10 10.7.5 验证站点。当前候选仅在该宿主版本验收；10.4.6 等其他版本尚未验证。插件使用此版的原生订单取消和删除事务事件，PHP 需要启用 mbstring、PDO MySQL。按下方兼容性说明检查已启用的插件。
+1. 准备 V10 10.7.5 站点。本版仅在该宿主版本验收；10.4.6 等其他版本尚未验证。插件使用此版的原生订单取消和删除事务事件，PHP 需要启用 mbstring、PDO MySQL。按下方兼容性说明检查已启用的插件。
 2. 将 `six_voucher/` 放进站点 `public/plugins/addon/`。在 V10 后台应用列表安装并启用「V10 代金券」，由获原生代金券权限的管理员打开「代金券」。
 3. 输入名称、金额和有效期。填写商品 ID 可限制适用范围。创建后选择该券，输入客户 ID 定向发放。同一种券对同一客户仅发放一份。
-4. 客户把要购买的商品加入原生购物车，打开「我的代金券」，勾选商品并选券。确认后创建待付款订单，再到原生账单核对金额。真实支付渠道尚未在本候选中验收。
+4. 客户把要购买的商品加入原生购物车，打开「我的代金券」，勾选商品并选券。确认后创建待付款订单，再到原生账单核对金额。本版的验收范围见[兼容说明](docs/COMPATIBILITY.md)。
 
-这是面向全新安装的发行版。旧身份目录需先按旧版说明卸载恢复，旧订单和券记录保留在原表。本版使用自己的三张表。已有待核对券单时卸载会停止，已处理记录仍保留。使用期间保持插件启用，以便接收原生订单事件。
+同一插件从 3.0.1 升级请使用后台「本地升级」。旧身份目录需先按旧版说明卸载恢复，旧订单和券记录保留在原表。本版使用自己的三张表。已有待核对券单时卸载会停止，已处理记录仍保留。使用期间保持插件启用，以便接收原生订单事件。
 
 ### 兼容性
 
-已核对无券的 `SixRecommend` 4.0.1 候选可共存；3.x 含券版推介计划、另一套代金券插件，以及仍启用的旧券事件会被拦截。其他推介版本须核对实际能力和订单流程，不按版本号推断兼容。
+已在 V10 10.7.5 验证与 `SixRecommend` 4.0.3 共装及启停；3.x 含券版推介计划、另一套代金券插件，以及仍启用的旧券事件会被拦截。其他推介版本须核对实际能力和订单流程，不按版本号推断兼容。
 
 管理列表可按名称、进行中、未开始或已过期筛选并翻页，发放时也可直接输入代金券 ID。客户页可按可用、未开始、待付款订单、已使用、已过期及全部查看自己的券，各筛选均显示总数并分页；仅可用券进入结算选择。客户接口未指定状态时仍只返回可用券。
 
@@ -49,6 +49,6 @@ node --check six_voucher/template/clientarea/js-index.js
 
 使用本仓已提交源码运行 `python3 tools/build.py --output dist`，生成含分类目录和本插件的安装 ZIP、逐文件清单和 SHA256SUMS。构建不读取工作树未提交修改，不包含宿主、测试数据或 Git 历史。安装前核验摘要，将安装 ZIP 解压到宿主 `public/plugins/`。
 
-版本 3.0.0 的历史验证范围见 [VALIDATION.md](VALIDATION.md)。3.0.1 候选的本轮证据见 [整改记录](docs/remediation-20261210.md)。
+版本 3.0.0 的历史验证范围见 [VALIDATION.md](VALIDATION.md)。3.0.1 的历史验证记录见 [整改记录](docs/remediation-20261210.md)。
 
-推送与插件版本一致的 `vX.Y.Z` 标签后，GitHub Actions 自动检查、打包并发布预发行版本。
+主线和合并请求在 PHP 7.4、8.3 下运行检查。发布正式版使用 `vX.Y.Z` 标签，候选版使用 `vX.Y.Z-rc.N`。标签须与入口版本、安装包和发行清单一致。只有候选版将 `prerelease` 设为 `true`。

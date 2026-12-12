@@ -1,7 +1,7 @@
 {
   "version": "v3.0.2",
   "installer": "six_voucher-3.0.2.zip",
-  "prerelease": true,
+  "prerelease": false,
   "runtime_members": 20,
   "install_directory": "public/plugins/addon/six_voucher",
   "extract_to": "public/plugins/",

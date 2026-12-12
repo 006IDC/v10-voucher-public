@@ -1,6 +1,8 @@
-## 代金券 v3.0.2（预发行）
+## 代金券 v3.0.2（正式版）
 
-**[下载安装包 six_voucher-3.0.2.zip](https://github.com/006IDC/v10-voucher-public/releases/download/v3.0.2/six_voucher-3.0.2.zip)** · [安装说明](https://github.com/006IDC/v10-voucher-public/blob/v3.0.2/docs/INSTALLATION.md) · [兼容范围](https://github.com/006IDC/v10-voucher-public/blob/v3.0.2/docs/COMPATIBILITY.md)
+本次将已经验证的同版本安装包转为正式版。安装内容和 SHA-256 保持不变，已安装用户无需重复安装。
+
+**[下载安装包 six_voucher-3.0.2.zip](https://github.com/006IDC/v10-voucher-public/releases/download/v3.0.2/six_voucher-3.0.2.zip)** · [安装说明](https://github.com/006IDC/v10-voucher-public/blob/main/docs/INSTALLATION.md) · [兼容范围](https://github.com/006IDC/v10-voucher-public/blob/main/docs/COMPATIBILITY.md)
 
 只保留一套同类代金券插件。升级前核对旧版钩子。
 
