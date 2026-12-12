@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -19,6 +19,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Scan source and history for secrets and private data
+        if: matrix.php == '8.3'
+        run: bash .github/privacy.sh source
+
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
@@ -32,6 +37,9 @@ jobs:
           python3 tools/build.py
           (cd dist && sha256sum -c SHA256SUMS.txt)
           unzip -tq "dist/$(jq -r .installer docs/RELEASE-ASSETS.json)"
+      - name: Scan verified packages for secrets and private data
+        if: matrix.php == '8.3'
+        run: bash .github/privacy.sh package
   publish:
     needs: verify
     if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
@@ -58,6 +66,9 @@ jobs:
           output-file: dist/six_voucher.spdx.json
           upload-artifact: false
           upload-release-assets: false
+
+      - name: Scan final assets before attestation and publication
+        run: bash .github/privacy.sh package
 
       - name: Attest install-package SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
