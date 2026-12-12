@@ -1,8 +1,9 @@
 {
-  "version": "v3.0.1",
-  "installer": "six_voucher-3.0.1.zip",
-  "sha256": "2f33e89797147d28d5d4458b35f074b8a5edeeb4df90980170ee342a264e87e0",
+  "version": "v3.0.2",
+  "installer": "six_voucher-3.0.2.zip",
   "prerelease": true,
   "runtime_members": 20,
-  "install_directory": "public/plugins/addon/six_voucher"
+  "install_directory": "public/plugins/addon/six_voucher",
+  "extract_to": "public/plugins/",
+  "checksum_file": "SHA256SUMS.txt"
 }
