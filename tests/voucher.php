@@ -154,7 +154,7 @@ namespace {
         Checkout::returnUnused(['orders' => [$before]]);
         Checkout::returnUnused(['orders' => [$before]]);
     });
-    check($status(1) === 'released' && Grants::eligibleProgram($grant, 11)['end_at'] === $window['end_at'],
+    check($status(1) === 'released' && (int) Grants::eligibleProgram($grant, 11)['end_at'] === $window['end_at'],
         'native cancellation releases the grant once without extending the validity window');
 
     OrderModel::$reportWrongAmount = true;
